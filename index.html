@@ -5,32 +5,50 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Video Grid AI</title>
 <style>
-body{margin:0;font-family:Arial;background:#0b0b12;color:#fff;text-align:center;padding:20px}
-h1{font-size:34px} span{color:#8b5cf6}
-textarea{width:92%;height:90px;border-radius:14px;padding:14px;font-size:17px;border:0}
-button{background:#8b5cf6;color:#fff;border:0;padding:16px 34px;border-radius:14px;font-size:19px;margin-top:16px;width:92%}
-.box{width:92%;max-width:420px;height:560px;margin:22px auto;border-radius:20px;overflow:hidden;background:#1a1a28;display:flex;align-items:center;justify-content:center}
+body{margin:0;font-family:Arial;background:#0b0b12;color:#fff;text-align:center;padding:18px}
+h1{font-size:34px;margin:8px} span{color:#8b5cf6}
+textarea{width:94%;height:90px;border-radius:14px;padding:14px;font-size:17px;border:0;box-sizing:border-box}
+button{background:#8b5cf6;color:#fff;border:0;padding:16px;border-radius:14px;font-size:19px;margin-top:14px;width:94%}
+select{width:94%;padding:14px;border-radius:14px;font-size:17px;margin-top:12px;border:0}
+.box{width:94%;max-width:460px;aspect-ratio:9/16;margin:20px auto;border-radius:20px;overflow:hidden;background:#1a1a28;display:flex;align-items:center;justify-content:center}
 .box img{width:100%;height:100%;object-fit:cover;animation:move 8s ease-in-out infinite alternate}
 @keyframes move{from{transform:scale(1)}to{transform:scale(1.18)}}
-p{color:#bbb}
+p{color:#bbb} #down{display:none;background:#16a34a}
 </style>
 </head>
 <body>
 <h1>Video <span>Grid AI</span></h1>
 <p>Write your idea, AI will create it</p>
-<textarea id="prompt" placeholder="Kashmir village in winter, dry mountains, snow on far peaks"></textarea>
-<br>
+<textarea id="prompt" placeholder="Kashmir village winter mountains"></textarea>
+<select id="size">
+<option value="720x1280">Mobile Video 9:16</option>
+<option value="1280x720">YouTube 16:9</option>
+<option value="1024x1024">Square 1:1</option>
+</select>
 <button onclick="make()">Generate Video</button>
 <div class="box" id="box">Your video will appear here</div>
+<button id="down" onclick="save()">Download</button>
 <script>
+let link='';
 function make(){
 let p=document.getElementById('prompt').value;
 if(!p){alert('Pehle kuch likho');return;}
-document.getElementById('box').innerHTML='Creating... thora wait karo';
+let s=document.getElementById('size').value.split('x');
+let box=document.getElementById('box');
+box.style.aspectRatio=s[0]+'/'+s[1];
+box.innerHTML='Creating... thora wait karo';
+document.getElementById('down').style.display='none';
+link='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width='+s[0]+'&height='+s[1]+'&seed='+Math.floor(Math.random()*99999);
 let img=new Image();
-img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=720&height=1280&seed='+Math.floor(Math.random()*99999);
-img.onload=function(){document.getElementById('box').innerHTML='';document.getElementById('box').appendChild(img);};
-img.onerror=function(){document.getElementById('box').innerHTML='Dobara try karo';};
+img.src=link;
+img.onload=function(){box.innerHTML='';box.appendChild(img);document.getElementById('down').style.display='block';};
+img.onerror=function(){box.innerHTML='Dobara try karo';};
+}
+async function save(){
+try{
+let r=await fetch(link);let b=await r.blob();
+let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='video-grid-ai.jpg';a.click();
+}catch(e){window.open(link);}
 }
 </script>
 </body>
