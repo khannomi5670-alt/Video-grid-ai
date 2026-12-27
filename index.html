@@ -200,4 +200,44 @@ await done;
 mp4=new File(parts,'video-grid-ai.mp4',{type:'video/mp4'});
 document.getElementById('share').style.display='block';
 return mp4;};
+  </script><script>
+makeMp4=async function(btn){
+if(mp4)return mp4;
+btn.innerText='Video ban rahi hai... '+secs+' second ruko';
+let s=size(),W=s[0],H=s[1];
+let img=new Image();img.crossOrigin='anonymous';img.src=link;
+await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;});
+let c=document.createElement('canvas');c.width=W;c.height=H;
+let x=c.getContext('2d');
+let mime=['video/mp4;codecs=avc1','video/mp4',
+'video/webm;codecs=vp9','video/webm']
+.find(m=>MediaRecorder.isTypeSupported(m));
+let rec=new MediaRecorder(c.captureStream(24),
+{mimeType:mime,videoBitsPerSecond:8000000}),parts=[];
+rec.ondataavailable=e=>parts.push(e.data);
+let done=new Promise(r=>rec.onstop=r);
+rec.start();let start=Date.now();
+await new Promise(res=>{
+(function draw(){
+let t=(Date.now()-start)/(secs*1000);
+if(t>=1){rec.stop();res();return;}
+let scale=1.15,ox=0;
+if(mv=='zi')scale=1+0.2*t;
+if(mv=='zo')scale=1.2-0.2*t;
+if(mv=='pan')ox=(t-0.5)*0.08*W;
+let w=W*scale,h=H*scale;
+x.drawImage(img,0,0,img.width,img.height*0.92,
+(W-w)/2+ox,(H-h)/2,w,h);
+requestAnimationFrame(draw);})();});
+await done;
+mp4=new File(parts,'video-grid-ai.mp4',{type:'video/mp4'});
+document.getElementById('share').style.display='block';
+return mp4;};
+document.getElementById('share').onclick=async function(e){
+e.preventDefault();e.stopPropagation();
+let f=await makeMp4(this);
+this.innerText='Share Video';
+if(navigator.canShare&&navigator.canShare({files:[f]}))
+await navigator.share({files:[f],title:'Video Grid AI'});
+else alert('Share nahi ho raha, Download kar lo');};
   </script>
