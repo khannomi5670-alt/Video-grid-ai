@@ -240,4 +240,16 @@ this.innerText='Share Video';
 if(navigator.canShare&&navigator.canShare({files:[f]}))
 await navigator.share({files:[f],title:'Video Grid AI'});
 else alert('Share nahi ho raha, Download kar lo');};
+  </script><script>
+document.addEventListener('click',async function(e){
+let b=e.target.closest('#share');
+if(!b)return;
+e.preventDefault();e.stopPropagation();
+e.stopImmediatePropagation();
+let f=await makeMp4(b);
+b.innerText='Share Video';
+if(navigator.canShare&&navigator.canShare({files:[f]}))
+await navigator.share({files:[f],title:'Video Grid AI'});
+else alert('Share nahi ho raha, Download kar lo');
+},true);
   </script>
